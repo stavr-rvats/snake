@@ -13,6 +13,7 @@ CEL_SIZE = 40
 GRID_WIDTH = x_val // CEL_SIZE
 GRID_HEIGHT = y_val // CEL_SIZE
 
+#color values, pretty self-explanatory.
 BACKGROUND = (18, 18, 28)
 SNAKE_COLOR = (50, 220, 100)
 APPLE_COLOR = (255, 70, 70)
@@ -24,8 +25,7 @@ clock = pygame.time.Clock()
 
 running = True
 
-# The snake is now a list of positions.
-# The first element is always the head.
+#create the head
 snake = [
     [GRID_WIDTH // 2 * CEL_SIZE, GRID_HEIGHT // 2 * CEL_SIZE]
 ]
@@ -33,12 +33,13 @@ snake = [
 direction = ""
 grow = False
 
+#sets a timer for movement
 MOVE = pygame.event.custom_type()
 pygame.time.set_timer(MOVE, 100)
 
-# Spawn the first apple
 apples = []
 
+#cute little spawner
 def spawn_apple():
     while True:
         x = random.randint(0, GRID_WIDTH - 1) * CEL_SIZE
@@ -57,7 +58,8 @@ while running:
 
         if event.type == pygame.QUIT:
             running = False
-
+            
+        #checks for key press and modifies direction for later use
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_w and direction != "down":
                 direction = "up"
@@ -70,9 +72,12 @@ while running:
 
         if event.type == MOVE:
 
+            #if a direction exists, then
             if direction:
+                #store head positions for change
                 head_x, head_y = snake[0]
 
+                #this block moves initial head by cell size
                 if direction == "up":
                     head_y -= CEL_SIZE
                 elif direction == "down":
@@ -84,33 +89,37 @@ while running:
 
                 new_head = [head_x, head_y]
 
+                #new head position
                 snake.insert(0, new_head)
 
-                # Check whether an apple was eaten
+                #checking for collision
                 if new_head in apples:
                     apples.remove(new_head)
                     apple_eaten += 1
                     grow = True
 
-                # Only remove the last segment if we aren't growing
+                #if grow is true, then .pop() doesn't activate
+                #which saves the old head creating a new segment
                 if grow:
                     grow = False
                     apples.append(spawn_apple())
                 else:
+                    #necessary for popping the old head
+                    #if no apples are eaten in the given frame, of course
                     snake.pop()
 
-                # Wall collision
+                #border collision
                 if (head_x < 0 or head_x >= x_val or
                     head_y < 0 or head_y >= y_val):
                     running = False
 
-                # Self collision
+                #self collision
                 if new_head in snake[1:]:
                     running = False
 
     screen.fill(BACKGROUND)
 
-    # Draw snake
+    #for each segment of the snake, draw it
     for segment in snake:
         rect = pygame.Rect(
             segment[0], segment[1],
@@ -118,7 +127,7 @@ while running:
         )
         pygame.draw.rect(screen, SNAKE_COLOR, rect)
 
-    # Draw apples
+    #same thing but with apple
     for apple in apples:
         rect = pygame.Rect(
             apple[0], apple[1],
@@ -126,19 +135,21 @@ while running:
         )
         pygame.draw.rect(screen, APPLE_COLOR, rect)
 
-    # Draw grid
+    #grid lines
     for x in range(0, x_val, CEL_SIZE):
         pygame.draw.line(
             screen, GRID_COLOR,
             (x, 0), (x, y_val)
         )
 
+    #grid lines continued...
     for y in range(0, y_val, CEL_SIZE):
         pygame.draw.line(
             screen, GRID_COLOR,
             (0, y), (x_val, y)
         )
 
+    #text render
     score_text = font.render(f"Score: {apple_eaten}", True, (255, 255, 255))
     screen.blit(score_text, (10, 10))
 
