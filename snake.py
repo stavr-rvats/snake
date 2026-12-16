@@ -4,7 +4,7 @@ import random
 
 pygame.init()
 pygame.font.init()
-font = pygame.font.Font("PressStart2P-Regular.ttf", 18)
+font = pygame.font.Font("snake/font.ttf", 18)
 
 x_val = 1280
 y_val = 720
