@@ -16,6 +16,7 @@ GRID_HEIGHT = y_val // CEL_SIZE
 #color values, pretty self-explanatory.
 BACKGROUND = (18, 18, 28)
 SNAKE_COLOR = (50, 220, 100)
+SNAKE_COLOR_2 = (28, 145, 62)
 APPLE_COLOR = (255, 70, 70)
 GRID_COLOR = (45, 45, 55)
 
@@ -120,12 +121,14 @@ while running:
     screen.fill(BACKGROUND)
 
     #for each segment of the snake, draw it
-    for segment in snake:
+    for number,segment in enumerate(snake):
         rect = pygame.Rect(
             segment[0], segment[1],
             CEL_SIZE, CEL_SIZE
         )
-        pygame.draw.rect(screen, SNAKE_COLOR, rect)
+        #switches between two colors
+        if number % 2 == 0: pygame.draw.rect(screen, SNAKE_COLOR_2, rect)
+        else: pygame.draw.rect(screen, SNAKE_COLOR, rect)
 
     #same thing but with apple
     for apple in apples:
