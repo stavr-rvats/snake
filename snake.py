@@ -14,14 +14,42 @@ def text_display(text_render, x=0, y=0):
     text_rect.center = (x,y)
     screen.blit(text_render,text_rect)
 
+display_settings = {
+    "resolution": (1280, 720),
+    "cell_size": 40,
+    "fullscreen": False,
+    "fps": 60
+}
 
-x_val = 1280
-y_val = 720
+x_val,y_val = display_settings["resolution"]
 half_x = x_val // 2
 half_y = y_val // 2
-CEL_SIZE = 40
+CEL_SIZE = display_settings["cell_size"]
 GRID_WIDTH = x_val // CEL_SIZE
 GRID_HEIGHT = y_val // CEL_SIZE
+
+def change_resolution(width, height):
+    global screen, x_val, y_val
+    global half_x, half_y
+    global GRID_WIDTH, GRID_HEIGHT
+
+    display_settings["resolution"] = (width, height)
+
+    x_val, y_val = width, height
+    half_x = x_val // 2
+    half_y = y_val // 2
+
+    GRID_WIDTH = x_val // CEL_SIZE
+    GRID_HEIGHT = y_val // CEL_SIZE
+
+    screen = pygame.display.set_mode((width, height))
+
+    reset_game()
+
+screen = pygame.display.set_mode((x_val, y_val))
+pygame.display.set_caption("Snake")
+clock = pygame.time.Clock()
+
 
 #color values, pretty self-explanatory.
 
@@ -35,25 +63,25 @@ colors = {1: [(18, 18, 28),(50, 220, 100),(28, 145, 62),(255, 70, 70),(45, 45, 5
           }
 
 current_palette = 1
+color = (255,255,255)
+num = 1
+CVAR = pygame.event.custom_type()
+pygame.time.set_timer(CVAR, 200)
 
 def color_change():
     global current_palette; current_palette += 1
     if current_palette > len(colors): current_palette = 1
     return current_palette
 
-def button(text, txtx,txty, r,g,b):
-    color_text = subtitle.render(text, True, (255,255,255))
+def button(text, txtx,txty, r,g,b, font_size=16, width=120,height=40):
+    font = pygame.font.Font("font.ttf", font_size)
+    color_text = font.render(text, True, (255,255,255))
     color_text_rect = color_text.get_rect()
     color_text_rect.center = (txtx, txty)
-    color_rect = pygame.Rect(0,0, 120,40); color_rect.center = (color_text_rect.centerx, color_text_rect.centery)
+    color_rect = pygame.Rect(0,0, width,height); color_rect.center = (color_text_rect.centerx, color_text_rect.centery)
     pygame.draw.rect(screen, (r,g,b), color_rect)
     screen.blit(color_text, color_text_rect)
     return color_rect
-
-
-screen = pygame.display.set_mode((x_val, y_val))
-pygame.display.set_caption("Snake")
-clock = pygame.time.Clock()
 
 running = True
 
@@ -87,9 +115,9 @@ apple_eaten = 0
 
 #resets the game whenever called
 def reset_game():
-    global apples; global snake
-    global apple_eaten; global grow
-    global direction; global next_direction
+    global apples, apple_eaten
+    global snake, grow
+    global direction, next_direction
     snake = [[GRID_WIDTH // 2 * CEL_SIZE, GRID_HEIGHT // 2 * CEL_SIZE]]
     apples = [spawn_apple()]; apple_eaten = 0
     direction = ""
@@ -107,12 +135,12 @@ while running:
         screen.fill(colors[current_palette][0])
 
         settingrect = pygame.Rect((half_x), (half_y), 150, 40)
-        settingrect.center = (half_x,half_y + 100)
+        settingrect.center = (half_x,half_y + 130)
         pygame.draw.rect(screen, "gray", settingrect)
 
 
         settingstext = subtitle.render("Settings", True, (74, 74, 74))
-        text_display(settingstext, half_x, half_y + 100)
+        text_display(settingstext, half_x, half_y + 130)
 
         title_text = title.render("Snake", True, (255, 255, 255))
         text_display(title_text, half_x, half_y)
@@ -120,49 +148,83 @@ while running:
         sub_text = subtitle.render("Press enter to start", True, (255,255,255))
         text_display(sub_text, half_x, half_y + 50)
 
+        esc_text = subtitle.render("esc to exit", True, (255,255,255))
+        text_display(esc_text, half_x, half_y + 75)
+
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT: running = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RETURN: game_event = "g"
+                if event.key == pygame.K_ESCAPE: running = False
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if settingrect.collidepoint(event.pos): game_event = "s"
 
         pygame.display.flip()
     
     if game_event == "s":
-        num = 0
         for event in pygame.event.get():
             if event.type == pygame.QUIT: running = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE: game_event = "m"
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if color_rect.collidepoint(event.pos): color_change()
-                if default.collidepoint(event.pos): current_palette = 1
-                if black.collidepoint(event.pos): current_palette = 2
-                if blue.collidepoint(event.pos): current_palette = 3
-                if red.collidepoint(event.pos): current_palette = 4
-                if yellow.collidepoint(event.pos): current_palette = 5
+                if color_rect.collidepoint(event.pos): game_event = "c"
+                if res_720.collidepoint(event.pos): change_resolution(1280,720)
+                if res_1080.collidepoint(event.pos): change_resolution(1920,1080)
+                if res_600.collidepoint(event.pos): change_resolution(800,600)
+        if event.type == CVAR:
+            num+=1; 
+            if num > len(colors): num = 1
+            color = colors[num][1]
 
         screen.fill(colors[current_palette][0])
 
-        title_text = title.render("Settings", True, (255, 255, 255))
+        title_text = title.render("Settings", True, (255,255,255))
         text_display(title_text, 200, 60)
 
         sub_text = subtitle.render("Press esc to go back", True, (255,255,255))
         text_display(sub_text, 200, 100)
 
-        color_text = subtitle.render("Colors", True, (0,0,0))
+        color_text = subtitle.render("Color Menu", True, (255,255,255))
         color_text_rect = color_text.get_rect()
-        color_text_rect.center = (200, 200)
-        color_rect = pygame.Rect(0,0, 120,40); color_rect.center = (color_text_rect.centerx, color_text_rect.centery)
-        pygame.draw.rect(screen, "gray", color_rect)
+        color_text_rect.center = (200, 300)
+        color_rect = pygame.Rect(0,0, 170,40); color_rect.center = (color_text_rect.centerx, color_text_rect.centery)
+        pygame.draw.rect(screen, color, color_rect)
         screen.blit(color_text, color_text_rect)
 
-        default = button("default", 350,200, 74,74,74)
-        black = button("black", 500,200, 0,0,0)
-        blue = button("blue", 650,200, 35,55,85)
-        red = button("red", 800,200, 75,35,40)
-        yellow = button("yellow", 950,200, 75,65,35)
+
+        res_text = subtitle.render("Resolution:", True, (255,255,255))
+        text_display(res_text, 200, 200)
+        res_720 = button("1280 x 720", 350,200, 74,74,74, 10)
+        res_1080 = button("1920 x 1080", 500,200, 74,74,74, 10)
+        res_600 = button("800 x 600", 650,200, 74,74,74, 10)
+
+        pygame.display.flip()
+
+    elif game_event == "c":
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT: running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE: game_event = "s"
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if default.collidepoint(event.pos): current_palette = 1
+                if black.collidepoint(event.pos): current_palette = 2
+                if blue.collidepoint(event.pos): current_palette = 3
+                if red.collidepoint(event.pos): current_palette = 4
+
+        screen.fill(colors[current_palette][0])
+
+        title_text = title.render("Color Menu", True, (255, 255, 255))
+        text_display(title_text, 200, 60)
+
+        sub_text = subtitle.render("Press esc to go back", True, (255,255,255))
+        text_display(sub_text, 200, 100)
+
+        default = button("default", 100,200, 74,74,74)
+        black = button("black", 100,150, 0,0,0)
+        blue = button("blue", 100,200, 35,55,85)
+        red = button("red", 100,250, 75,35,40)
+        yellow = button("yellow", 100,300, 75,65,35)
 
         pygame.display.flip()
 
