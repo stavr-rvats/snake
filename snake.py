@@ -8,6 +8,12 @@ game_font = pygame.font.Font("font.ttf", 72)
 title = pygame.font.Font("font.ttf", 36)
 subtitle = pygame.font.Font("font.ttf", 16)
 
+fonts = {}
+
+def get_font(size):
+    if size not in fonts: fonts[size] = pygame.font.Font("font.ttf", size)
+    return fonts[size]
+
 #useful function for displaying text
 def text_display(text_render, x=0, y=0):
     text_rect = text_render.get_rect()
@@ -56,23 +62,40 @@ clock = pygame.time.Clock()
 #everything related to color
 
 #background[0] - snake color 1[1] - snake color 2[2] - apple color[3] - grid color[4]
-colors = {1: [(18, 18, 28),(50, 220, 100),(28, 145, 62),(255, 70, 70),(45, 45, 55)], #default
-          2: [(12, 12, 12),(180, 180, 180),(90, 90, 90),(230, 230, 230),(45, 45, 55)], #black
-          3: [(12, 20, 40), (80, 170, 255), (35, 100, 190), (255, 190, 70), (35, 55, 85)], #blue
-          4: [(35, 12, 15), (255, 100, 100), (180, 45, 55), (255, 210, 90), (75, 35, 40)], #red
-          5: [(35, 30, 12), (255, 220, 80), (200, 155, 35), (255, 100, 80), (75, 65, 35)], #yellow
-          6: [(25, 15, 40),(190, 120, 255),(110, 65, 180),(255, 120, 210),(65, 40, 85)], #purple
-          7: [(8, 35, 45),(70, 220, 210),(25, 140, 155),(255, 170, 80),(25, 75, 85)], #ocean
-          8: [(45, 20, 35),(255, 150, 190),(190, 75, 125),(255, 220, 230),(90, 45, 70)], #sakura
-          9: [(15, 25, 15),(170, 255, 50),(85, 160, 25),(255, 80, 40),(45, 75, 35)], #toxic
-         10: [(45, 20, 30),(255, 145, 80),(200, 75, 55),(255, 220, 120),(95, 45, 45)], #sunset
-         11: [(15, 30, 50),(170, 225, 255),(75, 145, 200),(255, 255, 255),(40, 70, 100)], #arctic
-         12: [(15, 40, 35),(130, 255, 190),(55, 165, 115),(255, 210, 100),(40, 85, 70)], #mint
-         13: [(15, 10, 30),(255, 50, 220),(120, 40, 200),(50, 255, 240),(55, 35, 85)], #neon
-         14: [(235, 235, 235),(255, 255, 255),(180, 180, 180),(100, 100, 100),(205, 205, 205)], #white
+colors = {0: [(18, 18, 28),(50, 220, 100),(28, 145, 62),(255, 70, 70),(45, 45, 55)], #default
+          1: [(12, 12, 12),(180, 180, 180),(90, 90, 90),(230, 230, 230),(45, 45, 55)], #black
+          2: [(12, 20, 40), (80, 170, 255), (35, 100, 190), (255, 190, 70), (35, 55, 85)], #blue
+          3: [(35, 12, 15), (255, 100, 100), (180, 45, 55), (255, 210, 90), (75, 35, 40)], #red
+          4: [(35, 30, 12), (255, 220, 80), (200, 155, 35), (255, 100, 80), (75, 65, 35)], #yellow
+          5: [(25, 15, 40),(190, 120, 255),(110, 65, 180),(255, 120, 210),(65, 40, 85)], #purple
+          6: [(8, 35, 45),(70, 220, 210),(25, 140, 155),(255, 170, 80),(25, 75, 85)], #ocean
+          7: [(45, 20, 35),(255, 150, 190),(190, 75, 125),(255, 220, 230),(90, 45, 70)], #sakura
+          8: [(15, 25, 15),(170, 255, 50),(85, 160, 25),(255, 80, 40),(45, 75, 35)], #toxic
+          9: [(45, 20, 30),(255, 145, 80),(200, 75, 55),(255, 220, 120),(95, 45, 45)], #sunset
+         10: [(15, 30, 50),(170, 225, 255),(75, 145, 200),(255, 255, 255),(40, 70, 100)], #arctic
+         11: [(15, 40, 35),(130, 255, 190),(55, 165, 115),(255, 210, 100),(40, 85, 70)], #mint
+         12: [(15, 10, 30),(255, 50, 220),(120, 40, 200),(50, 255, 240),(55, 35, 85)], #neon
+         13: [(235, 235, 235),(255, 255, 255),(180, 180, 180),(100, 100, 100),(205, 205, 205)], #white
           }
 
-current_palette = 1
+palette_buttons = {
+    "default": (0, (100, 150)),
+    "black": (1, (100, 200)),
+    "blue": (2, (100, 250)),
+    "red": (3, (100, 300)),
+    "yellow": (4, (100, 350)),
+    "purple": (5, (100, 400)),
+    "ocean": (6, (100, 450)),
+    "sakura": (7, (100, 500)),
+    "toxic": (8, (100, 550)),
+    "sunset": (9, (250, 150)),
+    "arctic": (10, (250, 200)),
+    "mint": (11, (250, 250)),
+    "neon": (12, (250, 300)),
+    "white": (13, (250, 350))
+}
+
+current_palette = 0
 color = (255,255,255)
 num = 1
 
@@ -86,7 +109,7 @@ def color_change():
     return current_palette
 
 def button(text, txtx,txty, r,g,b, font_size=16, width=120,height=40):
-    font = pygame.font.Font("font.ttf", font_size)
+    font = get_font(font_size)
     color_text = font.render(text, True, (255,255,255))
     color_text_rect = color_text.get_rect()
     color_text_rect.center = (txtx, txty)
@@ -98,10 +121,9 @@ def button(text, txtx,txty, r,g,b, font_size=16, width=120,height=40):
 def draw_game():
     screen.fill(colors[current_palette][0])
     #draw snake
-    for number, segment in enumerate(snake):
-        rect = pygame.Rect(segment[0],segment[1], CEL_SIZE,CEL_SIZE)
-        if number % 2 == 0: pygame.draw.rect(screen, colors[current_palette][2], rect)
-        else: pygame.draw.rect(screen, colors[current_palette][1], rect)
+    for i, segment in enumerate(snake):
+        color = colors[current_palette][2 if i % 2 == 0 else 1]
+        pygame.draw.rect(screen, color, (*segment, CEL_SIZE,CEL_SIZE))
 
     #draw apples
     for apple in apples:
@@ -126,9 +148,7 @@ def draw_game():
 running = True
 
 #create the head
-snake = [
-    [GRID_WIDTH // 2 * CEL_SIZE, GRID_HEIGHT // 2 * CEL_SIZE]
-]
+snake = [[GRID_WIDTH // 2 * CEL_SIZE, GRID_HEIGHT // 2 * CEL_SIZE]]
 
 direction = ""
 next_direction = ""
@@ -138,16 +158,22 @@ grow = False
 MOVE = pygame.event.custom_type()
 pygame.time.set_timer(MOVE, 100)
 
+def update_speed():
+    speed = max(50, 100 - (apple_eaten // 10) * 10)
+    pygame.time.set_timer(MOVE, speed)
+
 apples = []
 
 #cute little spawner
 def spawn_apple():
-    while True:
-        x = random.randint(0, GRID_WIDTH - 1) * CEL_SIZE
-        y = random.randint(0, GRID_HEIGHT - 1) * CEL_SIZE
+    available = [
+        [x * CEL_SIZE, y * CEL_SIZE]
+        for x in range(GRID_WIDTH)
+        for y in range(GRID_HEIGHT)
+        if [x * CEL_SIZE, y * CEL_SIZE] not in snake
+    ]
 
-        if [x, y] not in snake:
-            return [x, y]
+    return random.choice(available) if available else None
 
 apples.append(spawn_apple())
 
@@ -163,6 +189,7 @@ def reset_game():
     direction = ""
     next_direction = ""
     grow = False
+    update_speed()
 
 #starting on the main menu
 game_event = "m"
@@ -216,11 +243,10 @@ while running:
                 if res_720.collidepoint(event.pos): change_resolution(1280,720)
                 if res_1080.collidepoint(event.pos): change_resolution(1920,1080)
                 if res_600.collidepoint(event.pos): change_resolution(800,600)
-        #color wheel for button
-        if event.type == CVAR:
-            num+=1; 
-            if num > len(colors): num = 1
-            color = colors[num][1]
+            #color wheel for button
+            if event.type == CVAR:
+                num = (num + 1) % len(colors)
+                color = colors[num][1]
 
         screen.fill(colors[current_palette][0])
 
@@ -254,20 +280,9 @@ while running:
                 if event.key == pygame.K_ESCAPE:
                     if event_history: game_event = event_history.pop()
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if default.collidepoint(event.pos): current_palette = 1
-                if black.collidepoint(event.pos): current_palette = 2
-                if blue.collidepoint(event.pos): current_palette = 3
-                if red.collidepoint(event.pos): current_palette = 4
-                if yellow.collidepoint(event.pos): current_palette = 5
-                if purple.collidepoint(event.pos): current_palette = 6
-                if ocean.collidepoint(event.pos): current_palette = 7
-                if sakura.collidepoint(event.pos): current_palette = 8
-                if toxic.collidepoint(event.pos): current_palette = 9
-                if sunset.collidepoint(event.pos): current_palette = 10
-                if arctic.collidepoint(event.pos): current_palette = 11
-                if mint.collidepoint(event.pos): current_palette = 12
-                if neon.collidepoint(event.pos): current_palette = 13
-                if white.collidepoint(event.pos): current_palette = 14
+                for name, rect in button_rects.items():
+                    if rect.collidepoint(event.pos):
+                        current_palette = palette_buttons[name][0]
 
         screen.fill(colors[current_palette][0])
 
@@ -277,20 +292,15 @@ while running:
         sub_text = subtitle.render("Press ESC to go back", True, (255,255,255))
         text_display(sub_text, 200, 100)
 
-        default = button("default", 100,150, 74,74,74)
-        black = button("black", 100,200, 0,0,0)
-        blue = button("blue", 100,250, 35,55,85)
-        red = button("red", 100,300, 75,35,40)
-        yellow = button("yellow", 100,350, 75,65,35)
-        purple = button("purple", 100,400, 65,40,85)
-        ocean = button("ocean", 100,450, 25,75,85)
-        sakura = button("sakura", 100,500, 90,45,70)
-        toxic = button("toxic", 100,550, 45,75,35)
-        sunset = button("sunset", 250,150, 95,45,45)
-        arctic = button("arctic", 250,200, 40,70,100)
-        mint = button("mint", 250,250, 40,85,70)
-        neon = button("neon", 250,300, 55,35,85)
-        white = button("white", 250, 300, 205, 205, 205)
+        button_rects = {}
+
+        for name, (palette, pos) in palette_buttons.items():
+            button_rects[name] = button(
+                name,
+                pos[0],
+                pos[1],
+                *colors[palette][2]
+            )
         
         pygame.display.flip()
 
@@ -340,6 +350,7 @@ while running:
                         apples.remove(new_head)
                         apple_eaten += 1
                         grow = True
+                        update_speed()
 
                     #if grow is true, then .pop() doesn't activate
                     #which saves the old head creating a new segment
@@ -361,9 +372,10 @@ while running:
                         game_event = "o"
 
         draw_game()
-
+        est = subtitle.render("ESC to pause", True, (255,255,255))
+        est.set_alpha(128)
+        screen.blit(est, (10,10))
         pygame.display.flip()
-        clock.tick(60)
 
     #pause menu
     elif game_event == "p":
@@ -417,5 +429,6 @@ while running:
         text_display(esc_text, half_x, half_y + 90)
 
         pygame.display.flip()
+        clock.tick(display_settings["fps"])
 
 pygame.quit()
