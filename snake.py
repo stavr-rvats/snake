@@ -172,13 +172,12 @@ def spawn_apple():
         for y in range(GRID_HEIGHT)
         if [x * CEL_SIZE, y * CEL_SIZE] not in snake
     ]
-
     return random.choice(available) if available else None
 
 apples.append(spawn_apple())
 
 apple_eaten = 0
-
+highscore = 0
 #resets the game whenever called
 def reset_game():
     global apples, apple_eaten
@@ -349,6 +348,7 @@ while running:
                     if new_head in apples:
                         apples.remove(new_head)
                         apple_eaten += 1
+                        if apple_eaten > highscore: highscore = apple_eaten
                         grow = True
                         update_speed()
 
@@ -356,7 +356,9 @@ while running:
                     #which saves the old head creating a new segment
                     if grow:
                         grow = False
-                        apples.append(spawn_apple())
+                        new_apple = spawn_apple()
+                        if new_apple is None: game_event = "w"
+                        else: apples.append(new_apple)
                     else:
                         #necessary for popping the old head
                         #if no apples are eaten in the given frame, of course
@@ -372,9 +374,15 @@ while running:
                         game_event = "o"
 
         draw_game()
+
         est = subtitle.render("ESC to pause", True, (255,255,255))
         est.set_alpha(128)
         screen.blit(est, (10,10))
+
+        highscore_text = subtitle.render(f"Highscore: {highscore}", True, (255,255,255))
+        highscore_text.set_alpha(128)
+        screen.blit(highscore_text, ((x_val - 220),(10)))
+
         pygame.display.flip()
 
     #pause menu
@@ -429,6 +437,29 @@ while running:
         text_display(esc_text, half_x, half_y + 90)
 
         pygame.display.flip()
-        clock.tick(display_settings["fps"])
+    
+    elif game_event == "w":
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT: running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN: game_event = "g"; reset_game()
+                if event.key == pygame.K_ESCAPE: running = False
+                if event.key == pygame.K_m: game_event = "m"; reset_game()
+        screen.fill(colors[current_palette][0])
+        title_text = title.render("YOU WIN", True, (255, 255, 255))
+        text_display(title_text, half_x, half_y)
+
+        res_text = subtitle.render("Press ENTER to restart", True, (255,255,255))
+        text_display(res_text, half_x, half_y + 50)
+
+        m_text = subtitle.render("Press M for the main menu", True, (255,255,255))
+        text_display(m_text, half_x, half_y + 70)
+
+        esc_text = subtitle.render("Press ESC to exit", True, (255,255,255))
+        text_display(esc_text, half_x, half_y + 90)
+
+        pygame.display.flip()
+
+    clock.tick(display_settings["fps"])
 
 pygame.quit()
